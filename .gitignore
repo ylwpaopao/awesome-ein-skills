@@ -3,6 +3,7 @@
 /.claude/
 /.codex/
 /.mcp.json
+/.mmr/
 
 # 本地环境与编辑器文件
 .DS_Store

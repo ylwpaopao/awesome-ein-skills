@@ -6,6 +6,7 @@
 
 | Skill | 用途 |
 | --- | --- |
+| [multi-model-research](multi-model-research/SKILL.md) | 按明确要求并行询问 DeepSeek、国内千问、Gemini、Grok、Kimi Code 和智谱 ZCode，结合原始资料核实结论和分歧。 |
 | [multi-web-search](multi-web-search/SKILL.md) | 仅在明确要求多渠道搜索时使用。首轮并发调用当前 Agent 的原生 Web Search、Exa、Tavily、Parallel 和 Firecrawl，合并重复来源，按需补查。 |
 | [merriam-webster](merriam-webster/SKILL.md) | 直接调用韦氏官方 Thesaurus API，支持英文、中文词和描述找词，按义项保留同义／近义词分组、例句与原站链接。 |
 | [init-agents](init-agents/SKILL.md) | 初始化 Codex、Claude Code 项目配置和 Git 仓库，保留已有文件。支持 macOS 和 Linux。 |
@@ -16,6 +17,6 @@
 
 ## 使用
 
-将所需 Skill 的完整目录复制到目标项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code）中，按该目录下的 `SKILL.md` 使用。
+在 CC Switch 中添加本 GitHub 仓库，按需安装和更新 Skill，并统一管理各 Agent 的启用状态。具体用法见各目录的 `SKILL.md`。
 
 每个 Skill 独立存放，包含 `SKILL.md` 及运行所需的脚本、资源和元数据。本仓库的本地开发配置不纳入版本控制。

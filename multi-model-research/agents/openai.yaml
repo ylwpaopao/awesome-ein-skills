@@ -1,0 +1,4 @@
+interface:
+  display_name: "多模型调研"
+  short_description: "并行询问六个模型，结合原始资料核实结论、分歧和证据缺口"
+  default_prompt: "用 $multi-model-research 并行调研我的问题，核实来源并总结分歧。"
