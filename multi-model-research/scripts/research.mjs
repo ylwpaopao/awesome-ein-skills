@@ -4,12 +4,12 @@ import { join, resolve } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { ask, getBridge, names, web } from "./channels.mjs";
-import { teamChannel } from "./zcode-team.mjs";
+import { askTeam, zcodePlan } from "./zcode-team.mjs";
 
 const usage = [
   "bun research.mjs doctor [--only deepseek,qwen,gemini,grok,kimi,zcode] [--profile ID]",
   "bun research.mjs run --questions-file FILE [--output-dir DIR] [--only LIST] [--profile ID] [--timeout 180]",
-  "doctor 只检查环境和网页登录。run 默认选取全部渠道，智谱团队套餐使用桌面任务，脚本只核对并收取回答。",
+  "doctor 预检环境和授权，不发题。run 默认选取全部渠道，智谱默认仅使用团队套餐的后台 CLI。",
   "在原目录用相同的题目和 --only 补跑未发出的渠道，已收回答或提交情况不明时不会重复发题。",
 ].join("\n");
 
@@ -74,8 +74,9 @@ async function main() {
       const filename = old?.desktop ? "desktop-zcode.md" : (web[name] ? "browser-" : "cli-") + name + ".md";
       if (old?.outcome === "answered") {
         if (name === "zcode") {
-          const current = teamChannel(undefined, old.desktop);
-          if (current && (!old.desktop || current.status === "plan_unverified")) {
+          const previous = old.team ?? old.desktop;
+          const current = zcodePlan(previous);
+          if (current && (!previous || current.status || old.provider !== current.provider)) {
             results[name] = { ...old, status: "plan_unverified", skipped: true,
               hint: "旧回答与当前桌面团队配置不匹配，不复用，不重发。" };
             run.report.channels[name] = results[name];
@@ -118,12 +119,24 @@ async function main() {
       try {
         const bridge = web[name] ? (connection ??= getBridge(requested)) : undefined;
         if (name === "zcode") {
-          result = teamChannel(run?.prompt, old?.desktop);
-          if (result) {
+          if (old?.desktop) {
+            // 2.0.1 may have dispatched this question outside the script.
+            result = { status: "legacy_pending", hint: "旧版桌面任务可能已提交，已停止，未重发。" };
+            record.desktop = old.desktop;
             record.route = "zcode-desktop";
-            record.desktop = result.desktop ?? old?.desktop;
-            if (result.status === "ok")
-              Object.assign(record, { attempted: true, provider: result.provider, model: result.model });
+          } else {
+            const plan = zcodePlan(old?.team);
+            if (plan) {
+              record.route = "zcode-app-server";
+              record.team = old?.team;
+              if (plan.status) result = plan;
+              else {
+                record.team = { fingerprint: plan.fingerprint };
+                record.provider = plan.provider;
+                result = await askTeam(plan, { prompt: run?.prompt, timeout, commit });
+                if (result.model) record.model = result.model;
+              }
+            }
           }
         }
         result ??= await ask(name, { prompt: run?.prompt, timeout, bridge, commit });
@@ -153,7 +166,7 @@ async function main() {
     const profile = connection ? (await connection).profile : undefined;
     const good = Object.values(results).filter(x => ["ok", "ready", "cli_ready"].includes(x.status)).length;
     console.log(toJson({ mode, dir: run?.dir, profile, selected, available: good, channels: results }).trim());
-    if (!good && !Object.values(results).some(x => x.status === "desktop_required")) process.exitCode = 3;
+    if (!good) process.exitCode = 3;
   } finally { if (run) unlinkSync(run.lock); }
 }
 
