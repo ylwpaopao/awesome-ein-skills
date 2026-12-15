@@ -1,0 +1,4 @@
+interface:
+  display_name: "多源网页搜索"
+  short_description: "仅在明确要求多渠道搜索时，并发调用当前 Agent 的原生搜索与四个搜索服务"
+  default_prompt: "用 $multi-web-search 多渠道检索这个问题，交叉核实关键事实并附上原始来源。"

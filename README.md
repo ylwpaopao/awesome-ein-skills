@@ -6,6 +6,7 @@
 
 | Skill | 用途 |
 | --- | --- |
+| [multi-web-search](multi-web-search/SKILL.md) | 仅在明确要求多渠道搜索时使用。首轮并发调用当前 Agent 的原生 Web Search、Exa、Tavily、Parallel 和 Firecrawl，合并重复来源，按需补查。 |
 | [merriam-webster](merriam-webster/SKILL.md) | 直接调用韦氏官方 Thesaurus API，支持英文、中文词和描述找词，按义项保留同义／近义词分组、例句与原站链接。 |
 | [init-agents](init-agents/SKILL.md) | 初始化 Codex、Claude Code 项目配置和 Git 仓库，保留已有文件。支持 macOS 和 Linux。 |
 | [reading-mentor](reading-mentor/SKILL.md) | 阅读文档时，从批量问题推断知识缺口，围绕主线串起背景、术语与解答。支持链接、PDF 和原文。 |
