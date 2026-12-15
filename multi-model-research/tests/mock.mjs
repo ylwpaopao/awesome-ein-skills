@@ -3,7 +3,8 @@ import { basename, join } from "node:path";
 const [name, ...a] = process.argv.slice(1),
   bin = basename(name),
   { ROOT, SCENARIO: s } = process.env,
-  site = bin === "opencli" ? a[0] : bin;
+  browser = bin === "opencli" && a[0] === "browser",
+  site = browser ? a[a.indexOf("--session") + 1]?.split("-")[1] : bin === "opencli" ? a[0] : bin;
 function print(o, exit = 0) {
   console.log(typeof o === "string" ? o : JSON.stringify(o));
   process.exit(exit);
@@ -40,14 +41,38 @@ if (bin === "opencli") {
   if (a.includes("--help"))
     print({
       browser: true,
-      access: "write",
+      access: a[1] === "ask" ? "write" : "read",
       domain: s === "route" && site === "qwen" ? "chat.qwen.ai" : hosts[site],
       command_options: [{ name: "new" }],
       browser_common_options: [{ name: "site-session" }],
     });
-  expect(
-    val("--window") === "background" && val("--site-session") === "ephemeral" && val("-f") === "json",
-  );
+  expect(val("--window") === "background");
+  if (browser) {
+    expect(["qwen", "grok"].includes(site));
+    if (a[1] === "open") {
+      expect(a[2] === "https://" + hosts[site] + "/");
+      ok({ url: a[2] });
+    }
+    if (a[1] === "close") ok({});
+    if (a[1] === "type") {
+      expect(a[3] === process.env.QUESTION);
+      ok({ typed: true });
+    }
+    expect(a[1] === "eval");
+    const { phase, prompt } = JSON.parse(a[2].slice(a[2].lastIndexOf(')({"site":') + 2, -1));
+    if (phase === "open") ok({ state: "ready", selector: "[role=textbox]" });
+    expect(prompt === process.env.QUESTION);
+    if (phase === "check") ok({ state: s === "mismatch" ? "mismatch" : "ready" });
+    if (phase === "read") {
+      if (s === "unknown") ok({ state: "unconfirmed" });
+      if (s === "refused")
+        ok({ state: "reply", text: "你好，我无法回答这个问题，我们换一个话题聊聊吧。" });
+      ok({ state: "reply", text: s === "banner" ? "请登录后再试。" : "reply-" + site });
+    }
+    expect(phase === "send");
+  } else {
+    expect(val("--site-session") === "ephemeral" && val("-f") === "json");
+  }
   if (a[1] === "whoami") {
     if (s === "guest")
       print({ ok: false, error: { code: "AUTH_REQUIRED", message: "private@example.com" } }, 77);
@@ -62,7 +87,7 @@ if (bin === "opencli") {
       },
     ]);
   }
-  expect(a[1] === "ask" && val("--new") === "true" && a.at(-2) === "--");
+  if (!browser) expect(a[1] === "ask" && val("--new") === "true" && a.at(-2) === "--");
 } else if (bin === "kimi" || bin === "zcode") {
   if (a.includes("--help"))
     print(
@@ -79,7 +104,7 @@ if (bin === "opencli") {
     );
   if (bin === "kimi") expect(readFileSync(val("--agent-file"), "utf8").includes("tools: []"));
 } else process.exit(90);
-const q = a.at(-1);
+const q = browser ? process.env.QUESTION : a.at(-1);
 expect(q === process.env.QUESTION);
 const record = (type) =>
   appendFileSync(
@@ -98,12 +123,6 @@ if (s === "unknown" && site === "deepseek")
     1,
   );
 if (s === "unknown" && site === "gemini") ok([{ response: "   " }]);
-if (s === "unknown" && site === "qwen") ok([{ Role: "User", Text: q }]);
-if (s === "banner" && site === "qwen")
-  ok([
-    { Role: "User", Text: q },
-    { Role: "Assistant", Text: "请登录后再试。" },
-  ]);
 if (s === "banner" && site === "kimi") print("Please run kimi login to continue.");
 if (s === "banner" && site === "deepseek")
   ok([{ response: "请先登录，然后去实际页面核实。这是说明的一部分。" }]);
@@ -126,11 +145,7 @@ if (s === "parallel") {
   }
 }
 record("end");
-if (site === "qwen")
-  ok([
-    { Role: "User", Text: q },
-    { Role: "Assistant", Text: "reply-qwen" },
-  ]);
+if (browser) ok({ state: "sent" });
 if (site === "kimi") print("• reply-kimi");
 if (site === "zcode") print({ response: "reply-zcode", projection: {}, traceId: "private_id" });
 ok([{ response: (site === "gemini" ? "💬 " : "") + "reply-" + site }]);

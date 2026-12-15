@@ -2,6 +2,7 @@ import { test, expect, afterAll } from "bun:test";
 import { mkdtempSync, readFileSync, mkdirSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
+import { Database } from "bun:sqlite";
 import { names } from "../scripts/channels.mjs";
 const scratch = mkdtempSync(join(tmpdir(), "mmr-offline-"));
 const root = join(scratch, "bin");
@@ -22,6 +23,9 @@ function run(tag, s = "", only = "", extra = [], mode = "run", noTools = false) 
     ROOT: dir,
     QUESTION: question,
     HOME: scratch,
+    TMPDIR: scratch,
+    ZCODE_DATA_BASE_DIR: dir,
+    ...(s === "team-only" ? { MMR_ZCODE_PLAN: "team" } : {}),
     MMR_ZCODE_BIN: join(noTools ? dir : root, "zcode"),
     MMR_KIMI_BIN: join(noTools ? dir : root, "kimi"),
   };
@@ -99,6 +103,90 @@ test("changed adapter domain, missing tools and invalid names fail closed", () =
   const missing = run("missing", "", "", [], "run", true);
   expect(missing.code).toBe(3);
   expect(Object.values(missing.rows).every((x) => x.status === "missing_cli")).toBeTrue();
+});
+test("a partial draft never reaches the send button", () => {
+  const r = run("draft", "mismatch", "qwen,grok");
+  expect(r.sent).toHaveLength(0);
+  expect(r.rows.qwen.attempted).toBeFalse();
+  expect(r.rows.grok.status).toBe("page_unready");
+});
+test("a Qianwen refusal is neither accepted nor automatically retried", () => {
+  const result = run("refusal", "refused", "qwen");
+  expect(result.rows.qwen.status).toBe("refused");
+  expect(result.rows.qwen.outcome).toBe("refused");
+  expect(result.rows.qwen.file).toBeUndefined();
+  expect(run("refusal", "", "qwen").sent).toHaveLength(1);
+});
+test("a team request cannot silently use a personal CLI", () => {
+  const r = run("team-only", "team-only", "zcode");
+  expect(r.rows.zcode.status).toBe("plan_unverified");
+  expect(r.sent).toHaveLength(0);
+  const old = run("prior-personal", "", "zcode");
+  expect(old.rows.zcode.status).toBe("ok");
+  const guarded = run("prior-personal", "team-only", "zcode");
+  expect(guarded.rows.zcode.status).toBe("plan_unverified");
+  expect(guarded.sent).toHaveLength(1);
+});
+test("ZCode desktop uses the same team and exact prompt, ignores unrelated records and never resends", () => {
+  const dir = join(scratch, "team"),
+    base = join(dir, ".zcode");
+  mkdirSync(join(base, "v2"), { recursive: true });
+  mkdirSync(join(base, "cli", "db"), { recursive: true });
+  const settings = join(base, "v2", "setting.json");
+  const select = (projectId) =>
+    writeFileSync(
+      settings,
+      JSON.stringify({
+        providerFamilyDomain: "bigmodel",
+        providerFamilyConnectionSelections: {
+          bigmodel: {
+            kind: "team-coding-plan",
+            productId: "test",
+            organizationId: "organization-private",
+            projectId,
+          },
+        },
+      }),
+    );
+  const call = () => run("team", "", "zcode");
+  select("project-private");
+  const first = call(),
+    pending = first.rows.zcode;
+  expect(pending.status).toBe("desktop_required");
+  expect(first.sent).toHaveLength(0);
+  expect(first.read("status.json")).not.toMatch(/organization-private|project-private/);
+  select("changed");
+  expect(call().rows.zcode.status).toBe("plan_unverified");
+  select("project-private");
+  const db = new Database(join(base, "cli", "db", "db.sqlite"));
+  db.exec(`
+    CREATE TABLE session(id, directory);
+    CREATE TABLE model_usage(session_id,turn_id,parent_user_message_id,assistant_message_id,query_source,status,provider_id,model_id);
+    CREATE TABLE turn_usage(session_id,turn_id,status);
+    CREATE TABLE part(session_id,message_id,sequence,data);
+    INSERT INTO session VALUES(1, 'different-workspace');
+    INSERT INTO model_usage VALUES(1,10,20,30,'main_turn','completed','account:bigmodel-individual-coding-plan','GLM-5.4');
+    INSERT INTO turn_usage VALUES(1,10,'completed');
+    INSERT INTO part VALUES(1,20,0,'{"type":"text","text":"unrelated"}');
+    INSERT INTO part VALUES(1,30,0,'{"type":"reasoning","text":"excluded"}');
+    INSERT INTO part VALUES(1,30,1,'{"type":"text","text":"verified"}');
+  `);
+  expect(call().rows.zcode.status).toBe("desktop_pending");
+  db.query("UPDATE session SET directory = ?").run(pending.desktop.workspace);
+  expect(call().rows.zcode.status).toBe("desktop_pending");
+  db.query("UPDATE part SET data = ? WHERE message_id = 20").run(
+    JSON.stringify({ type: "text", text: question }),
+  );
+  expect(call().rows.zcode.status).toBe("plan_unverified");
+  db.exec("UPDATE model_usage SET provider_id = 'account:bigmodel-team-coding-plan'");
+  db.close();
+  const result = call();
+  expect(result.rows.zcode.model).toBe("GLM-5.4");
+  expect(result.read("desktop-zcode.md")).toBe("verified\n");
+  expect(call().rows.zcode.skipped).toBeTrue();
+  select("changed-again");
+  expect(call().rows.zcode.status).toBe("plan_unverified");
+  expect(result.sent).toHaveLength(0);
 });
 test("unconfirmed write, missing answers, user echo never counted and never resent", () => {
   const s = "deepseek,gemini,qwen",

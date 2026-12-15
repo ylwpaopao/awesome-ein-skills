@@ -4,11 +4,12 @@ import { join, resolve } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { ask, getBridge, names, web } from "./channels.mjs";
+import { teamChannel } from "./zcode-team.mjs";
 
 const usage = [
   "bun research.mjs doctor [--only deepseek,qwen,gemini,grok,kimi,zcode] [--profile ID]",
   "bun research.mjs run --questions-file FILE [--output-dir DIR] [--only LIST] [--profile ID] [--timeout 180]",
-  "doctor 只检查环境和网页登录。run 向选中渠道各发一次题目，默认全部渠道。",
+  "doctor 只检查环境和网页登录。run 默认选取全部渠道，智谱团队套餐使用桌面任务，脚本只核对并收取回答。",
   "在原目录用相同的题目和 --only 补跑未发出的渠道，已收回答或提交情况不明时不会重复发题。",
 ].join("\n");
 
@@ -70,8 +71,18 @@ async function main() {
   try {
     async function one(name) {
       const old = run?.report.channels[name];
-      const filename = (web[name] ? "browser-" : "cli-") + name + ".md";
+      const filename = old?.desktop ? "desktop-zcode.md" : (web[name] ? "browser-" : "cli-") + name + ".md";
       if (old?.outcome === "answered") {
+        if (name === "zcode") {
+          const current = teamChannel(undefined, old.desktop);
+          if (current && (!old.desktop || current.status === "plan_unverified")) {
+            results[name] = { ...old, status: "plan_unverified", skipped: true,
+              hint: "旧回答与当前桌面团队配置不匹配，不复用，不重发。" };
+            run.report.channels[name] = results[name];
+            run.save();
+            return;
+          }
+        }
         let saved = "";
         try { saved = readFileSync(join(run.dir, filename), "utf8"); } catch {}
         if (!saved.trim() || (old.answerSha256 && sha256(saved) !== old.answerSha256)) {
@@ -81,7 +92,7 @@ async function main() {
           run.save();
           return;
         }
-        if (old.status === "file_unavailable") {
+        if (old.status === "file_unavailable" || old.status === "plan_unverified") {
           old.status = "ok";
           delete old.hint;
           run.save();
@@ -106,11 +117,22 @@ async function main() {
       let result;
       try {
         const bridge = web[name] ? (connection ??= getBridge(requested)) : undefined;
-        result = await ask(name, { prompt: run?.prompt, timeout, bridge, commit });
+        if (name === "zcode") {
+          result = teamChannel(run?.prompt, old?.desktop);
+          if (result) {
+            record.route = "zcode-desktop";
+            record.desktop = result.desktop ?? old?.desktop;
+            if (result.status === "ok")
+              Object.assign(record, { attempted: true, provider: result.provider, model: result.model });
+          }
+        }
+        result ??= await ask(name, { prompt: run?.prompt, timeout, bridge, commit });
         if (result.status === "ok") {
           const body = result.text + "\n";
           create(join(run.dir, filename), body);
           Object.assign(record, { file: filename, answerSha256: sha256(body), outcome: "answered" });
+        } else if (record.attempted && result.status === "refused") {
+          record.outcome = "refused";
         } else if (record.attempted && !result.banner && ["needs_login", "model_required", "provider_config_missing"].includes(result.status) && !web[name]) {
           record.outcome = "rejected";
         }
@@ -131,7 +153,7 @@ async function main() {
     const profile = connection ? (await connection).profile : undefined;
     const good = Object.values(results).filter(x => ["ok", "ready", "cli_ready"].includes(x.status)).length;
     console.log(toJson({ mode, dir: run?.dir, profile, selected, available: good, channels: results }).trim());
-    if (!good) process.exitCode = 3;
+    if (!good && !Object.values(results).some(x => x.status === "desktop_required")) process.exitCode = 3;
   } finally { if (run) unlinkSync(run.lock); }
 }
 

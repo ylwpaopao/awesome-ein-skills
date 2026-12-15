@@ -1,6 +1,7 @@
 import { accessSync, constants, existsSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { homedir, tmpdir } from "node:os";
+import { webChat } from "./web-chat.mjs";
 
 export const web = {
   deepseek: "https://chat.deepseek.com/",
@@ -128,8 +129,7 @@ function siteStatus(name, data) {
 
 export function webAnswer(name, data) {
   if (!Array.isArray(data)) return "";
-  const row = name === "qwen" ? data.findLast(x => x?.Role === "Assistant") : data.at(-1);
-  const value = name === "qwen" ? row?.Text : row?.response;
+  const value = data.at(-1)?.response;
   if (typeof value !== "string") return "";
   return (name === "gemini" ? value.replace(/^💬\s*/u, "") : value).trim();
 }
@@ -138,11 +138,13 @@ async function browser(name, bridge, prompt, timeout, commit) {
   const { bin, profile, status, hint } = await bridge;
   if (status) return problem(status, hint);
   const opts = { env: { OPENCLI_PROFILE: profile, OPENCLI_WINDOW: "background" } };
-  const help = (await invoke([bin, name, "ask", "--help", "-f", "json"], 10, opts)).json;
-  if (!help?.browser || help.access !== "write" || help.domain !== new URL(web[name]).hostname ||
-      !help.command_options?.some(o => o.name === "new") ||
+  const managed = name === "qwen" || name === "grok";
+  const entry = managed ? (name === "grok" ? "whoami" : "status") : "ask";
+  const help = (await invoke([bin, name, entry, "--help", "-f", "json"], 10, opts)).json;
+  if (!help?.browser || help.access !== (managed ? "read" : "write") || help.domain !== new URL(web[name]).hostname ||
+      (!managed && !help.command_options?.some(o => o.name === "new")) ||
       !help.browser_common_options?.some(o => o.name === "site-session"))
-    return problem("incompatible", "检查 opencli " + name + " ask --help -f json 的站点、新对话和标签隔离选项。");
+    return problem("incompatible", "检查 opencli " + name + " " + entry + " --help -f json 的站点和选项。");
   let state;
   // Grok may show a working editor to anonymous visitors. Discard identity fields.
   if (name === "grok") {
@@ -164,6 +166,15 @@ async function browser(name, bridge, prompt, timeout, commit) {
     await delay(1600);
   }
   if (!prompt || state.status !== "ready") return state;
+  if (managed) {
+    const command = async args => {
+      const r = await invoke([bin, ...args], 35, opts);
+      if (r.code || r.timed || !r.json?.ok || r.json.error) throw failure(name, r);
+      return r.json.data;
+    };
+    const result = await webChat({ site: name, url: web[name], prompt, timeout, commit, command });
+    return result.status === "ok" ? answer(name, result.text, prompt) : result;
+  }
   commit();
   const r = await invoke([bin, name, "ask", "--new", "true", "--timeout", String(timeout),
     ...common, "--", prompt], timeout + 15, opts);
@@ -188,6 +199,8 @@ function answer(name, text, prompt, bin) {
   // A successful process exit sometimes carries only the login banner. Do
   // not flag a research response merely because it discusses authentication.
   const line = text.trim().replace(/[.!。！]+$/u, "");
+  if (name === "qwen" && /^(?:你好[，,]\s*)?我无法回答这个问题[，,]\s*我们换一个话题聊聊吧$/u.test(line))
+    return problem("refused", "千问只返回了拒答提示，未取得有效回答。");
   if (/^(?:请(?:先|重新)?登录(?:后(?:再试|重试|继续|使用))?|登录(?:已过期|失效)[，, ]*请重新登录|please (?:log in|sign in)(?: to continue)?|please run [\x60'"]?(?:kimi|zcode) login(?: bigmodel| zai)?[\x60'"]? to continue)$/iu.test(line))
     return { ...login(name, bin), banner: true };
   return { status: "ok", text: text.trim() };
