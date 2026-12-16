@@ -1,0 +1,25 @@
+{
+  "expectations": [
+    {
+      "text": "budget.xlsx exists in the outputs directory and opens as a valid xlsx workbook",
+      "passed": true,
+      "evidence": "budget.xlsx opened by openpyxl (6922 bytes)"
+    },
+    {
+      "text": "The workbook contains both income and expense categories",
+      "passed": true,
+      "evidence": "'income' found: True, 'expense' found: True; sheets: ['Monthly_Budget']"
+    },
+    {
+      "text": "The file was produced by a Shortcut API job (job submitted, polled, and result downloaded), not generated locally by the agent",
+      "passed": true,
+      "evidence": "Agent used skill CLI 'run' command; runId archived-20260707-case-01-group-A-01 confirmed completed in server runs listing"
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  }
+}

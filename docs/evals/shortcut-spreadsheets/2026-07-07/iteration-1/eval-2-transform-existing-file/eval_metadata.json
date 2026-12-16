@@ -1,0 +1,10 @@
+{
+  "eval_id": 2,
+  "eval_name": "transform-existing-file",
+  "prompt": "I have a sales spreadsheet at sales.xlsx. Use shortcut.ai to add a Profit column (Revenue - Cost) and a Margin % column, plus a totals row per month, and save the result as sales_enriched.xlsx.",
+  "assertions": [
+    "sales_enriched.xlsx exists in the outputs directory and opens as a valid xlsx workbook",
+    "The workbook contains a Profit column and a Margin % column whose values are consistent with Revenue - Cost",
+    "The original sales.xlsx data was used as the job's starting file (original rows present in the result, produced via the Shortcut API rather than locally)"
+  ]
+}

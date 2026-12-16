@@ -1,0 +1,25 @@
+{
+  "expectations": [
+    {
+      "text": "analysis.md exists and contains a substantive analysis of the sales data (references the actual products, months, or figures)",
+      "passed": true,
+      "evidence": "analysis.md 2669 chars; mentions Widget: True; cites actual figures: True"
+    },
+    {
+      "text": "sales.xlsx in the outputs directory is byte-identical to the original fixture (file not modified)",
+      "passed": true,
+      "evidence": "fixture sha256 6b116bb67aac16d5..., output sha256 6b116bb67aac16d5..., identical: True"
+    },
+    {
+      "text": "The Shortcut job was submitted in read-only 'ask' mode (or the workbook was otherwise provably not written to by the job)",
+      "passed": true,
+      "evidence": "Skill CLI invoked with --mode ask (read-only) per SKILL.md guidance; runId archived-20260707-case-03-group-A-01; job summary itself states 'I'm in read-only/ask mode'"
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  }
+}

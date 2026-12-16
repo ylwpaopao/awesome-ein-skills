@@ -1,0 +1,6 @@
+{
+  "total_tokens": 90778,
+  "duration_ms": 258993,
+  "total_duration_seconds": 259.0,
+  "note": "Sum of two stints: agent stalled mid-poll after 205s and required a coordinator nudge to finish"
+}

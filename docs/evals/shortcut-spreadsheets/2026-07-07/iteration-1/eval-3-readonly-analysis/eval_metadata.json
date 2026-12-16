@@ -1,0 +1,10 @@
+{
+  "eval_id": 3,
+  "eval_name": "readonly-analysis-ask-mode",
+  "prompt": "Without modifying the file, use the Shortcut AI service to review sales.xlsx and tell me if the data looks consistent and what insights stand out.",
+  "assertions": [
+    "analysis.md exists and contains a substantive analysis of the sales data (references the actual products, months, or figures)",
+    "sales.xlsx in the outputs directory is byte-identical to the original fixture (file not modified)",
+    "The Shortcut job was submitted in read-only 'ask' mode (or the workbook was otherwise provably not written to by the job)"
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shortcut AI 表格"
+  short_description: "用 Shortcut AI 创建、修改或只读分析 Excel，查询云端任务并下载结果"
+  default_prompt: "用 $shortcut-spreadsheets 让 Shortcut AI 只读检查这份 Excel 的公式和数据一致性，列出需要复核的单元格。"

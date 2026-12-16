@@ -1,0 +1,25 @@
+{
+  "expectations": [
+    {
+      "text": "sales_enriched.xlsx exists in the outputs directory and opens as a valid xlsx workbook",
+      "passed": true,
+      "evidence": "sales_enriched.xlsx opened by openpyxl (6565 bytes)"
+    },
+    {
+      "text": "The workbook contains a Profit column and a Margin % column whose values are consistent with Revenue - Cost",
+      "passed": true,
+      "evidence": "headers=['month', 'product', 'revenue', 'cost', 'profit', 'margin %']; profit col: True, margin col: True; Revenue-Cost formula present: True; sample formulas: ['=C2-D2', '=E2/C2', '=C3-D3', '=E3/C3']"
+    },
+    {
+      "text": "The original sales.xlsx data was used as the job's starting file (original rows present in the result, produced via the Shortcut API rather than locally)",
+      "passed": true,
+      "evidence": "original rows present: True. Skill CLI auto-uploaded sales.xlsx (fileId input-2A) as initFile; runId archived-20260707-case-02-group-A-01 confirmed completed on server"
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  }
+}

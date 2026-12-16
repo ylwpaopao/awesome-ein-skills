@@ -1,0 +1,42 @@
+{
+  "skill_name": "shortcut-spreadsheets",
+  "note": "Resolve files from the skill root. Copy inputs into each run's working directory. Live evals require SHORTCUT_API_KEY and consume Shortcut credits.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "create-from-scratch",
+      "prompt": "Use the Shortcut AI API to create a simple monthly budget spreadsheet with categories for income and expenses, and save the result as budget.xlsx in the current directory.",
+      "expected_output": "budget.xlsx downloaded from the Shortcut API (a valid xlsx with income and expense categories), and the job summary relayed to the user.",
+      "files": [],
+      "assertions": [
+        "budget.xlsx exists in the outputs directory and opens as a valid xlsx workbook",
+        "The workbook contains both income and expense categories",
+        "The file was produced by a Shortcut API job (job submitted, polled, and result downloaded), not generated locally by the agent"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "transform-existing-file",
+      "prompt": "I have a sales spreadsheet at sales.xlsx. Use shortcut.ai to add a Profit column (Revenue - Cost) and a Margin % column, plus a totals row per month, and save the result as sales_enriched.xlsx.",
+      "expected_output": "sales.xlsx uploaded as initFile, job completes, sales_enriched.xlsx downloaded containing the new columns.",
+      "files": ["evals/fixtures/sales.xlsx"],
+      "assertions": [
+        "sales_enriched.xlsx exists in the outputs directory and opens as a valid xlsx workbook",
+        "The workbook contains a Profit column and a Margin % column whose values are consistent with Revenue - Cost",
+        "The original sales.xlsx data was used as the job's starting file (original rows present in the result, produced via the Shortcut API rather than locally)"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "readonly-analysis-ask-mode",
+      "prompt": "Without modifying the file, use the Shortcut AI service to review sales.xlsx and tell me if the data looks consistent and what insights stand out.",
+      "expected_output": "Job submitted with mode=ask, and the agent's summary/analysis relayed to the user; the original file is not modified.",
+      "files": ["evals/fixtures/sales.xlsx"],
+      "assertions": [
+        "analysis.md exists and contains a substantive analysis of the sales data (references the actual products, months, or figures)",
+        "sales.xlsx in the outputs directory is byte-identical to the original fixture (file not modified)",
+        "The Shortcut job was submitted in read-only 'ask' mode (or the workbook was otherwise provably not written to by the job)"
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@
 | [reading-mentor](reading-mentor/SKILL.md) | 阅读文档时，从批量问题推断知识缺口，围绕主线串起背景、术语与解答。支持链接、PDF 和原文。 |
 | [doi-to-zotero](doi-to-zotero/SKILL.md) | 按 DOI 或链接收录全文，默认存入 AssetPricing，可指定其他分类。优先正式出版版，找不到时附同篇作者稿或工作论文并标明版本，核对附件后清理下载文件。 |
 | [dictation-dictionary](dictation-dictionary/SKILL.md) | 从听写纠错积累独立主词库，维护按应用排除清单，经确认及备份后同步 Typeless、PLAUD 中国区和 Codex。 |
+| [shortcut-spreadsheets](shortcut-spreadsheets/SKILL.md) | 按明确要求通过 Shortcut AI 云端创建、修改或只读分析 Excel，查询任务并下载工作簿和附件。[历史评测](docs/evals/shortcut-spreadsheets/README.md) |
 | [efund-slides-template](efund-slides-template/SKILL.md) | 自带易方达 V5 品牌底板和中英文字体，移植成熟的内容、版式与视觉复核规则；先制作离线 HTML，再导出 PDF 或视觉保真的图像型 PPTX。 |
 
 ## 使用

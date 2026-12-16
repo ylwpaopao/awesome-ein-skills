@@ -1,0 +1,10 @@
+{
+  "eval_id": 1,
+  "eval_name": "create-from-scratch",
+  "prompt": "Use the Shortcut AI API to create a simple monthly budget spreadsheet with categories for income and expenses, and save the result as budget.xlsx in the current directory.",
+  "assertions": [
+    "budget.xlsx exists in the outputs directory and opens as a valid xlsx workbook",
+    "The workbook contains both income and expense categories",
+    "The file was produced by a Shortcut API job (job submitted, polled, and result downloaded), not generated locally by the agent"
+  ]
+}

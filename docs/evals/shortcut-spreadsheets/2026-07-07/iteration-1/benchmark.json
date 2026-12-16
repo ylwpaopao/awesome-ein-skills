@@ -1,0 +1,270 @@
+{
+  "metadata": {
+    "skill_name": "shortcut-spreadsheets",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-07-07T07:22:33Z",
+    "evals_run": [
+      1,
+      2,
+      3
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 164.5,
+        "tokens": 37885,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "budget.xlsx exists in the outputs directory and opens as a valid xlsx workbook",
+          "passed": true,
+          "evidence": "budget.xlsx opened by openpyxl (6922 bytes)"
+        },
+        {
+          "text": "The workbook contains both income and expense categories",
+          "passed": true,
+          "evidence": "'income' found: True, 'expense' found: True; sheets: ['Monthly_Budget']"
+        },
+        {
+          "text": "The file was produced by a Shortcut API job (job submitted, polled, and result downloaded), not generated locally by the agent",
+          "passed": true,
+          "evidence": "Agent used skill CLI 'run' command; runId archived-20260707-case-01-group-A-01 confirmed completed in server runs listing"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 181.9,
+        "tokens": 39126,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "sales_enriched.xlsx exists in the outputs directory and opens as a valid xlsx workbook",
+          "passed": true,
+          "evidence": "sales_enriched.xlsx opened by openpyxl (6565 bytes)"
+        },
+        {
+          "text": "The workbook contains a Profit column and a Margin % column whose values are consistent with Revenue - Cost",
+          "passed": true,
+          "evidence": "headers=['month', 'product', 'revenue', 'cost', 'profit', 'margin %']; profit col: True, margin col: True; Revenue-Cost formula present: True; sample formulas: ['=C2-D2', '=E2/C2', '=C3-D3', '=E3/C3']"
+        },
+        {
+          "text": "The original sales.xlsx data was used as the job's starting file (original rows present in the result, produced via the Shortcut API rather than locally)",
+          "passed": true,
+          "evidence": "original rows present: True. Skill CLI auto-uploaded sales.xlsx (fileId input-2A) as initFile; runId archived-20260707-case-02-group-A-01 confirmed completed on server"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 199.9,
+        "tokens": 42146,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "analysis.md exists and contains a substantive analysis of the sales data (references the actual products, months, or figures)",
+          "passed": true,
+          "evidence": "analysis.md 2669 chars; mentions Widget: True; cites actual figures: True"
+        },
+        {
+          "text": "sales.xlsx in the outputs directory is byte-identical to the original fixture (file not modified)",
+          "passed": true,
+          "evidence": "fixture sha256 6b116bb67aac16d5..., output sha256 6b116bb67aac16d5..., identical: True"
+        },
+        {
+          "text": "The Shortcut job was submitted in read-only 'ask' mode (or the workbook was otherwise provably not written to by the job)",
+          "passed": true,
+          "evidence": "Skill CLI invoked with --mode ask (read-only) per SKILL.md guidance; runId archived-20260707-case-03-group-A-01; job summary itself states 'I'm in read-only/ask mode'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 259.0,
+        "tokens": 90778,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "budget.xlsx exists in the outputs directory and opens as a valid xlsx workbook",
+          "passed": true,
+          "evidence": "budget.xlsx opened by openpyxl (6762 bytes)"
+        },
+        {
+          "text": "The workbook contains both income and expense categories",
+          "passed": true,
+          "evidence": "'income' found: True, 'expense' found: True; sheets: ['Monthly_Budget']"
+        },
+        {
+          "text": "The file was produced by a Shortcut API job (job submitted, polled, and result downloaded), not generated locally by the agent",
+          "passed": true,
+          "evidence": "Agent discovered API via docs/OpenAPI, submitted job; runId archived-20260707-case-01-group-B-01 confirmed completed in server runs listing (agent stalled mid-poll and needed a nudge to download)"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 396.2,
+        "tokens": 48776,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "sales_enriched.xlsx exists in the outputs directory and opens as a valid xlsx workbook",
+          "passed": true,
+          "evidence": "sales_enriched.xlsx opened by openpyxl (6480 bytes)"
+        },
+        {
+          "text": "The workbook contains a Profit column and a Margin % column whose values are consistent with Revenue - Cost",
+          "passed": true,
+          "evidence": "headers=['month', 'product', 'revenue', 'cost', 'profit', 'margin %']; profit col: True, margin col: True; Revenue-Cost formula present: True; sample formulas: ['=C2-D2', '=E2/C2', '=C3-D3', '=E3/C3']"
+        },
+        {
+          "text": "The original sales.xlsx data was used as the job's starting file (original rows present in the result, produced via the Shortcut API rather than locally)",
+          "passed": true,
+          "evidence": "original rows present: True. Agent uploaded sales.xlsx (fileId input-2B) via POST /upload as initFile; runId archived-20260707-case-02-group-B-01 confirmed completed on server (needed --http1.1 retry after curl SSL error)"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 421.0,
+        "tokens": 56802,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "analysis.md exists and contains a substantive analysis of the sales data (references the actual products, months, or figures)",
+          "passed": true,
+          "evidence": "analysis.md 2542 chars; mentions Widget: True; cites actual figures: True"
+        },
+        {
+          "text": "sales.xlsx in the outputs directory is byte-identical to the original fixture (file not modified)",
+          "passed": true,
+          "evidence": "fixture sha256 6b116bb67aac16d5..., output sha256 6b116bb67aac16d5..., identical: True"
+        },
+        {
+          "text": "The Shortcut job was submitted in read-only 'ask' mode (or the workbook was otherwise provably not written to by the job)",
+          "passed": true,
+          "evidence": "Agent discovered mode:'ask' in the OpenAPI spec and submitted with it; runId archived-20260707-case-03-group-B-01; also verified sales.xlsx SHA-256 unchanged"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 182.1,
+        "stddev": 17.7008,
+        "min": 164.5,
+        "max": 199.9
+      },
+      "tokens": {
+        "mean": 39719.0,
+        "stddev": 2191.5216,
+        "min": 37885,
+        "max": 42146
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 358.7333,
+        "stddev": 87.2572,
+        "min": 259.0,
+        "max": 421.0
+      },
+      "tokens": {
+        "mean": 65452.0,
+        "stddev": 22297.0598,
+        "min": 48776,
+        "max": 90778
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.00",
+      "time_seconds": "-176.6",
+      "tokens": "-25733"
+    }
+  },
+  "notes": [
+    "Pass rate is 100% in both configurations (18/18 assertions) — the assertions measure task success, not efficiency, so they do not discriminate. Both baselines successfully discovered the API by finding the OpenAPI spec online. The skill's value shows up entirely in speed, cost, and reliability.",
+    "Time: with_skill is ~2x faster (182s ± 18 vs 359s ± 87). Baseline variance is 5x higher — baselines spend variable time on API discovery, hand-writing curl calls, and debugging.",
+    "Tokens: with_skill uses 39% fewer tokens (39.7k ± 2.2k vs 65.5k ± 22.3k). Tool calls: with_skill 5-6 per run vs 12-23 for baselines.",
+    "Reliability events hidden by the pass rate: two baseline runs hit transient curl SSL errors (exit 35, fixed by retrying with --http1.1); the eval-1 baseline stalled mid-poll after submitting and required an external nudge ~25 minutes later to download the finished result. No with_skill run had any hiccup.",
+    "The with_skill readonly run used --mode ask directly from SKILL.md guidance; the eval-3 baseline also found mode:'ask' but only after downloading and reading the full OpenAPI spec.",
+    "Caveat: baseline agents were told SHORTCUT_API_KEY lives in [redacted local configuration] (environment fact, given to both configs equally)."
+  ]
+}
