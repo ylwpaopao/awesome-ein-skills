@@ -17,6 +17,17 @@
 
 ## 使用
 
-在 CC Switch 中添加本 GitHub 仓库，按需安装和更新 Skill，并统一管理各 Agent 的启用状态。具体用法见各目录的 `SKILL.md`。
+在 CC Switch 中添加本 GitHub 仓库，自行首次安装并管理各 Agent 的启用状态。具体用法见各目录的 `SKILL.md`。
 
 每个 Skill 独立存放，包含 `SKILL.md` 及运行所需的脚本、资源和元数据。本仓库的本地开发配置不纳入版本控制。
+
+## 发布后的本机同步
+
+按 [AGENTS.md](AGENTS.md) 发布到 GitHub `main` 后，Agent 在发布机运行 [同步脚本](scripts/sync-cc-switch.mjs)。手动推送时也可单独执行。以 `multi-model-research` 为例，第一行只检查，第二行执行更新。
+
+```sh
+bun scripts/sync-cc-switch.mjs --check multi-model-research
+bun scripts/sync-cc-switch.mjs multi-model-research
+```
+
+脚本要求本地 `HEAD` 与 GitHub `main` 一致，从该提交提取文件，跳过未安装项。适用于 macOS 上 CC Switch 的默认统一目录和符号链接模式，已验证数据库版本 31。脚本直接替换对应的统一目录，在 SQLite 事务中更新该项的名称、描述、内容哈希和更新时间，保留来源和启用设置。旧目录和原记录备份在 `~/Library/Caches/awesome-ein-skills/`。已运行的会话可能需要重新加载 Skill。
